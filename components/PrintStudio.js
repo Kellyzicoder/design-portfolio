@@ -6,6 +6,7 @@ import { ITEMS, ITEM_KEYS, COLOURS, GROUPS, ITEMS_3D, BULK_MIN, isDark } from '@
 
 // the 3D view only loads when someone opens it, so the page stays fast
 const Print3D = dynamic(() => import('./Print3D'), { ssr: false, loading: () => <div className="ps-3d ps-3d-loading">Loading 3D…</div> });
+const preload3d = () => { import('./Print3D'); };
 
 const W = 400, H = 440;
 const MAX_TOTAL = 4 * 1024 * 1024; // everything sent together must stay under Vercel's 4.5 MB limit
@@ -257,7 +258,8 @@ export default function PrintStudio() {
             {has3d && (
               <div className="ps-sides" role="group" aria-label="View">
                 <button type="button" aria-pressed={!show3d} onClick={() => setView3d(false)}>2D</button>
-                <button type="button" aria-pressed={show3d} onClick={() => setView3d(true)}>3D</button>
+                {/* start loading the 3D code as soon as a finger or mouse heads for the button */}
+                <button type="button" aria-pressed={show3d} onPointerEnter={preload3d} onTouchStart={preload3d} onFocus={preload3d} onClick={() => setView3d(true)}>3D</button>
               </div>
             )}
           </div>
